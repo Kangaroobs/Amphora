@@ -35,16 +35,3 @@
     color: var(--text-on-accent);
     border-color: var(--border-accent);
 }
-
-.logout-btn {
-    all: unset;
-    align-self: flex-start;
-    margin-top: var(--space-5);
-    min-height: var(--touch-target-min);
-    line-height: var(--touch-target-min);
-    padding: 0 var(--space-4);
-    border-radius: var(--radius-pill);
-    color: var(--danger);
-    border: 1px solid var(--border-subtle);
-    cursor: pointer;
-}

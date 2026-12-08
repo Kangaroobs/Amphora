@@ -1,4 +1,3 @@
-using Application.Identity;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Design;
 
@@ -12,6 +11,6 @@ public sealed class AmphoraDbContextFactory : IDesignTimeDbContextFactory<Amphor
             .UseSqlite("Data Source=amphora.db")
             .Options;
 
-        return new AmphoraDbContext(options, new SingleUserCurrentUserAccessor());
+        return new AmphoraDbContext(options);
     }
 }

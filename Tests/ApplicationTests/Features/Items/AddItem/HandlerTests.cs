@@ -1,6 +1,5 @@
 using Application.Abstractions.Persistence;
 using Application.Features.Items.AddItem;
-using Application.Identity;
 using Contracts.Features.Items.AddItem;
 using Microsoft.EntityFrameworkCore;
 
@@ -15,7 +14,7 @@ public class HandlerTests
     {
         var fixture = new TestFixture();
         _context = fixture.AmphoraDbContext;
-        _handler = new AddItemHandler(_context, new SingleUserCurrentUserAccessor());
+        _handler = new AddItemHandler(_context);
     }
 
     [Fact]
@@ -31,17 +30,5 @@ public class HandlerTests
         item.Name.Should().Be("First item");
         item.Description.Should().Be("A description");
         item.CreatedAt.Should().Be(createdAt);
-    }
-
-    [Fact]
-    public async Task New_Item_Belongs_To_The_Current_User()
-    {
-        var userId = Guid.NewGuid();
-        var handler = new AddItemHandler(_context, new StubCurrentUserAccessor(userId));
-
-        var id = await handler.Handle(new AddItemCommand(new AddItemViewModel("Owned item", "", DateTime.Now)));
-
-        var item = await _context.Items.IgnoreQueryFilters().FirstAsync(i => i.Id == id);
-        item.UserId.Should().Be(userId);
     }
 }

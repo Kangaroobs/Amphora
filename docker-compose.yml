@@ -1,5 +1,6 @@
 # Self-host path: `docker compose up -d --build` on a home server, reached over Tailscale rather
-# than exposed to the public internet. Copy .env.example to .env and fill it in first.
+# than exposed to the public internet. No app-level auth: Tailscale is the access gate, not a login
+# screen, so don't put this behind a public reverse proxy without adding auth back first.
 services:
   app:
     build: .
@@ -9,9 +10,6 @@ services:
     environment:
       ASPNETCORE_ENVIRONMENT: Production
       ConnectionStrings__Default: "Data Source=/data/amphora.db"
-      Jwt__Key: ${JWT_KEY:?set JWT_KEY in .env (see .env.example)}
-      # Leave false once you've registered your own account (see .env.example).
-      Auth__AllowRegistration: ${ALLOW_REGISTRATION:-false}
     volumes:
       - amphora_data:/data
 

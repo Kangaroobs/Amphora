@@ -1,5 +1,4 @@
 using Client;
-using Client.Auth;
 using Microsoft.Extensions.Logging;
 using UI;
 
@@ -24,7 +23,6 @@ public static class MauiProgram
 
         builder.Services.AddMauiBlazorWebView();
 
-        builder.Services.AddSingleton<ITokenStore, SecureStorageTokenStore>();
         builder.Services.AddHttpDispatcher(ApiBaseAddress);
         builder.Services.AddUI();
 

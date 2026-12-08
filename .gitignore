@@ -367,8 +367,6 @@ FodyWeavers.xsd
 *.db-shm
 *.db-wal
 
-# docker-compose secrets (see .env.example)
-.env
 
 # Claude Code local settings (machine-specific, not shared)
 .claude/settings.local.json

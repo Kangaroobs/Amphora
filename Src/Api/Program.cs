@@ -11,7 +11,6 @@ var connectionString = builder.Configuration.GetConnectionString("Default") ?? "
 
 builder.Services.AddApplication();
 builder.Services.AddInfrastructure(connectionString);
-builder.AddAmphoraAuth(connectionString);
 builder.AddAmphoraCors();
 builder.AddAmphoraSwagger();
 builder.Services.AddHealthChecks().AddDbContextCheck<AmphoraDbContext>();
@@ -32,12 +31,9 @@ app.UseAmphoraExceptionHandler();
 app.UseSpaStaticFiles();
 
 app.UseCors(CorsExtensions.PolicyName);
-app.UseAuthentication();
-app.UseAuthorization();
 
-app.MapAuthEndpoints();
-app.MapRequestEndpoints(); // every [HttpRoute] request in Contracts becomes an authorized endpoint
-app.MapHealthChecks("/health"); // unauthenticated liveness/DB-reachability check, e.g. for a reverse proxy or Tailscale monitoring
+app.MapRequestEndpoints(); // every [HttpRoute] request in Contracts becomes an endpoint
+app.MapHealthChecks("/health"); // for a reverse proxy or Tailscale monitoring
 app.MapSpaFallback();
 
 app.Run();

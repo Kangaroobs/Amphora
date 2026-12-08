@@ -1,7 +1,5 @@
 ﻿using Application.Abstractions.Messaging;
-using Application.Identity;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.DependencyInjection.Extensions;
 using System.Reflection;
 
 namespace Application;
@@ -11,7 +9,6 @@ public static class DependencyInjection
     public static IServiceCollection AddApplication(this IServiceCollection services)
     {
         services.AddScoped<IDispatcher, Dispatcher>();
-        services.TryAddScoped<ICurrentUserAccessor, SingleUserCurrentUserAccessor>();
 
         var assembly = Assembly.GetExecutingAssembly();
 

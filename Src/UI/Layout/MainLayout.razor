@@ -3,8 +3,6 @@
 @using UI.Features.Items.Components
 @inject AppState AppState
 @inject IJSRuntime JSRuntime
-@inject NavigationManager NavigationManager
-@inject IAuthService AuthService
 
 <ErrorBoundary @ref="errorBoundary">
     <ChildContent>
@@ -19,7 +17,7 @@
     <ErrorContent>
         <div class="layout-error">
             <p>Something went wrong.</p>
-            <button @onclick="RecoverFromError">Return to login</button>
+            <button @onclick="Recover">Reload</button>
         </div>
     </ErrorContent>
 </ErrorBoundary>
@@ -28,22 +26,13 @@
     private bool addItemOpen;
     private ErrorBoundary? errorBoundary;
 
-    protected override async Task OnInitializedAsync()
+    protected override void OnInitialized()
     {
         AppState.Settings.OnChange += ApplyTheme;
         AppState.Navigation.OnChange += StateHasChanged;
-
-        if (!await AuthService.IsAuthenticatedAsync())
-            NavigationManager.NavigateTo("/login");
     }
 
-    private async Task RecoverFromError()
-    {
-        await AuthService.LogoutAsync();
-        AppState.Items.Reset();
-        errorBoundary?.Recover();
-        NavigationManager.NavigateTo("/login", forceLoad: true);
-    }
+    private void Recover() => errorBoundary?.Recover();
 
     protected override async Task OnAfterRenderAsync(bool firstRender)
     {
@@ -53,7 +42,7 @@
 
     private async void ApplyTheme() => await ApplyThemeAsync();
 
-    private async Task ApplyThemeAsync() => await JSRuntime.InvokeVoidAsync("shiterCupTheme.set", AppState.Settings.Theme);
+    private async Task ApplyThemeAsync() => await JSRuntime.InvokeVoidAsync("appTheme.set", AppState.Settings.Theme);
 
     public void Dispose()
     {

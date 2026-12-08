@@ -22,10 +22,10 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
 
     public RequestEndpointMapperTests(ApiFactory factory) => _factory = factory;
 
-    private async Task<HttpDispatcher> CreateDispatcherAsync() => new(await _factory.CreateAuthenticatedClientAsync());
+    private HttpDispatcher CreateDispatcher() => new(_factory.CreateClient());
 
     [Fact]
-    public async Task Every_HttpRoute_Request_Is_Mapped_And_Requires_Authorization()
+    public async Task Every_HttpRoute_Request_Is_Mapped()
     {
         var client = _factory.CreateClient();
         var routes = RequestRoute.Discover(typeof(IDispatcher).Assembly).ToList();
@@ -37,14 +37,16 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
             var path = System.Text.RegularExpressions.Regex.Replace(route.Template, @"\{\w+\}", Guid.NewGuid().ToString());
             var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(route.Method), path));
 
-            response.StatusCode.Should().Be(HttpStatusCode.Unauthorized, $"{route.Method} {route.Template} ({route.RequestType.Name}) must be mapped and authorized");
+            // An unmapped route falls through to the SPA fallback (text/html); a mapped one never does.
+            response.Content.Headers.ContentType?.MediaType.Should().NotBe("text/html",
+                $"{route.Method} {route.Template} ({route.RequestType.Name}) must be mapped, not caught by the SPA fallback");
         }
     }
 
     [Fact]
     public async Task Item_Lifecycle_Round_Trips_Through_The_Dispatcher()
     {
-        var dispatcher = await CreateDispatcherAsync();
+        var dispatcher = CreateDispatcher();
         var createdAt = new DateTime(2026, 1, 2, 3, 4, 5, DateTimeKind.Utc);
 
         var id = await dispatcher.Send(new AddItemCommand(new AddItemViewModel("First item", "A description", createdAt)));
@@ -60,13 +62,13 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
         (await dispatcher.Send(new GetItemDetailsQuery(id))).Name.Should().Be("Renamed");
 
         (await dispatcher.Send(new DeleteItemCommand(id))).Should().BeTrue();
-        (await dispatcher.Send(new GetItemsQuery())).Should().BeEmpty();
+        (await dispatcher.Send(new GetItemsQuery())).Should().NotContain(i => i.Id == id);
     }
 
     [Fact]
     public async Task Missing_Items_Map_To_404_Semantics()
     {
-        var dispatcher = await CreateDispatcherAsync();
+        var dispatcher = CreateDispatcher();
         var missing = Guid.NewGuid();
 
         (await dispatcher.Send(new DeleteItemCommand(missing))).Should().BeFalse();
@@ -79,7 +81,7 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task Invalid_Requests_Map_To_400_Validation_Errors()
     {
-        var dispatcher = await CreateDispatcherAsync();
+        var dispatcher = CreateDispatcher();
 
         // The client does not validate; the server's Dispatcher does, and HttpDispatcher surfaces it as a ValidationException.
         var act = () => dispatcher.Send(new AddItemCommand(new AddItemViewModel("", "", DateTime.UtcNow)));
@@ -88,22 +90,9 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
     }
 
     [Fact]
-    public async Task Users_Only_See_Their_Own_Items()
-    {
-        var alice = await CreateDispatcherAsync();
-        var bob = await CreateDispatcherAsync();
-
-        var aliceItemId = await alice.Send(new AddItemCommand(new AddItemViewModel("Alice item", "", DateTime.UtcNow)));
-
-        (await bob.Send(new GetItemsQuery())).Should().BeEmpty();
-        (await bob.Send(new DeleteItemCommand(aliceItemId))).Should().BeFalse();
-        (await alice.Send(new GetItemsQuery())).Should().ContainSingle(i => i.Id == aliceItemId);
-    }
-
-    [Fact]
     public async Task A_Missing_Or_Non_Json_Body_Is_A_400_Not_A_Server_Error()
     {
-        var client = await _factory.CreateAuthenticatedClientAsync();
+        var client = _factory.CreateClient();
 
         var noBody = await client.PostAsync("/api/items", content: null);
         var wrongType = await client.PostAsync("/api/items", new StringContent("hello", System.Text.Encoding.UTF8, "text/plain"));
@@ -117,7 +106,7 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
     [Fact]
     public async Task A_Malformed_Route_Id_Is_A_400_Not_A_Server_Error()
     {
-        var client = await _factory.CreateAuthenticatedClientAsync();
+        var client = _factory.CreateClient();
 
         var response = await client.GetAsync("/api/items/not-a-guid");
 
@@ -130,6 +119,5 @@ public class RequestEndpointMapperTests : IClassFixture<ApiFactory>
         var swagger = await _factory.CreateClient().GetStringAsync("/swagger/v1/swagger.json");
 
         swagger.Should().Contain("/api/items/{id}");
-        swagger.Should().Contain("/api/auth/login");
     }
 }

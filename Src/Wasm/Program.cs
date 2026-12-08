@@ -1,9 +1,7 @@
 using Client;
-using Client.Auth;
 using Microsoft.AspNetCore.Components.Web;
 using Microsoft.AspNetCore.Components.WebAssembly.Hosting;
 using UI;
-using Wasm;
 
 var builder = WebAssemblyHostBuilder.CreateDefault(args);
 
@@ -18,7 +16,6 @@ var apiBaseAddress = builder.Configuration["ApiBaseAddress"] is { } configuredAp
     ? new Uri(configuredApiBaseAddress)
     : new Uri(builder.HostEnvironment.BaseAddress);
 
-builder.Services.AddScoped<ITokenStore, BrowserLocalStorageTokenStore>();
 builder.Services.AddHttpDispatcher(apiBaseAddress);
 builder.Services.AddUI();
 

@@ -5,7 +5,6 @@ namespace Domain.Entities;
 public sealed class Item
 {
     public Guid Id { get; private set; } = Guid.NewGuid();
-    public Guid UserId { get; private set; }
     public string Name { get; private set; } = string.Empty;
     public string Description { get; private set; } = string.Empty;
     public DateTime CreatedAt { get; private set; }
@@ -15,19 +14,18 @@ public sealed class Item
 
     private Item() { }
 
-    public Item(Guid userId, string name, string description, DateTime createdAt)
+    public Item(string name, string description, DateTime createdAt)
     {
         if (string.IsNullOrWhiteSpace(name))
             throw new ArgumentException("Name is required.", nameof(name));
 
-        UserId = userId;
         Name = name.Trim();
         Description = description.Trim();
         CreatedAt = createdAt;
     }
 
-    public static Item Reconstitute(Guid id, string name, string description, DateTime createdAt, Guid userId = default) =>
-        new() { Id = id, UserId = userId, Name = name, Description = description, CreatedAt = createdAt };
+    public static Item Reconstitute(Guid id, string name, string description, DateTime createdAt) =>
+        new() { Id = id, Name = name, Description = description, CreatedAt = createdAt };
 
     public void Edit(string name, string description, DateTime createdAt)
     {

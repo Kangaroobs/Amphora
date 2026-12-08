@@ -41,14 +41,13 @@ dotnet test Amphora.slnx
 dotnet test Tests/ApplicationTests/Application.UnitTests.csproj --filter "FullyQualifiedName~<TestClassName>"
 ```
 
-Test projects: `Tests/ApplicationTests` (handlers, validators, DbContext scoping), `Tests/ClientTests` (HttpDispatcher, auth handlers), `Tests/UI.UnitTests` (bUnit component and state tests), `Tests/ApiTests` (boots the real Api with `WebApplicationFactory` against a temp SQLite file: auth endpoints, JWT, and round trips through `HttpDispatcher`).
+Test projects: `Tests/ApplicationTests` (handlers, validators, DbContext), `Tests/ClientTests` (HttpDispatcher), `Tests/UI.UnitTests` (bUnit component and state tests), `Tests/ApiTests` (boots the real Api with `WebApplicationFactory` against a temp SQLite file: round trips through `HttpDispatcher`).
 
-**EF Core migrations** (requires `dotnet tool restore` first). `Src/Api` is the startup project; the solution also has an Identity `DbContext`, so `--context` is required to disambiguate:
+**EF Core migrations** (requires `dotnet tool restore` first). `Src/Api` is the startup project:
 ```bash
-dotnet ef migrations add <MigrationName> --project Src/Infrastructure/Infrastructure.csproj --startup-project Src/Api/Api.csproj --context AmphoraDbContext
-dotnet ef database update --project Src/Infrastructure/Infrastructure.csproj --startup-project Src/Api/Api.csproj --context AmphoraDbContext
+dotnet ef migrations add <MigrationName> --project Src/Infrastructure/Infrastructure.csproj --startup-project Src/Api/Api.csproj
+dotnet ef database update --project Src/Infrastructure/Infrastructure.csproj --startup-project Src/Api/Api.csproj
 ```
-Identity migrations live in `Src/Api/Identity/Migrations` (`--context AmphoraIdentityDbContext`, `--project Src/Api/Api.csproj`). The Api applies both sets of migrations at startup.
 
 **Running locally:**
 - Visual Studio: the `Amphora.slnLaunch` profile "Api + Wasm" starts the Api plus the Wasm dev server. `Src/Wasm` has its own launch profile (`wwwroot/appsettings.Development.json` points it at the Api).
@@ -59,39 +58,33 @@ dotnet publish Src/Wasm/Wasm.csproj -c Release -o out/wasm
 mkdir -p out/api/wwwroot && cp -r out/wasm/wwwroot/* out/api/wwwroot/
 cd out/api && ASPNETCORE_ENVIRONMENT=Development dotnet Api.dll
 ```
-In `Development`, `DevDataSeeder` creates `dev@amphora.local` (password in `Src/Api/Development/DevDataSeeder.cs`) plus a few sample `Item` rows, and Swagger is at `/swagger`.
+In `Development`, `DevDataSeeder` creates a few sample `Item` rows, and Swagger is at `/swagger`.
+
+There's no app-level login: this is a personal single-user app, and access is gated by Tailscale, not by a sign-in screen.
 
 ## Architecture
 
-**Clean Architecture** with a custom CQRS mediator (no MediatR). Eight projects under `Src/` (plus, eventually, a crawler worker project — see below):
+**Clean Architecture** with a custom CQRS mediator (no MediatR). Seven projects under `Src/` (plus, eventually, a crawler worker project — see below):
 
 - **Domain**: entities. Shape: private EF constructor, public validating constructor, and explicit intent-named mutator methods that the constructor reuses so each validation rule lives in one place. There is no `Reconstitute()` factory: EF uses the private constructor and tests use the public one (`Id` defaults to `Guid.NewGuid()`). Group related fields into small record structs rather than growing constructor parameter lists; give non-essential constructor parameters defaults so callers use named arguments; put one parameter per line once a signature wraps. `Item` is the one entity here so far, and the pattern to copy.
 - **Contracts**: request/response DTOs shared by server and clients. Commands/queries implement `IRequest<T>` (+ `IValidatableRequest`), FluentValidation validators live beside their view models, and each request carries `[HttpRoute("METHOD", "/api/...")]`. `RequestRoute` (in `Abstractions/Messaging`) turns that attribute into path/body rules and is used by **both** the client `HttpDispatcher` and the Api's endpoint mapper, so the two cannot drift. Organized by `Features/<Area>/<UseCase>/`, mirroring Application.
-- **Application**: `Dispatcher` (validates `IValidatableRequest`, then resolves and invokes the handler) and handlers under `Features/<Area>/<UseCase>/`, auto-registered by reflection in `DependencyInjection.cs`. `IAmphoraDbContext` and `ICurrentUserAccessor` abstractions live here; `SingleUserCurrentUserAccessor` (Guid.Empty) is a placeholder for tests and design-time; the Api replaces it.
-- **Infrastructure**: EF Core + SQLite (`AmphoraDbContext`), configured inline in `OnModelCreating`. User-owned entities carry a `UserId` and a global query filter on `ICurrentUserAccessor.UserId` — `Item` is the example; Battlegrounds reference data (cards, comps) won't be user-owned, so it won't carry that filter. Only `Src/Api` composes this project.
-- **Api**: minimal-API host. `Program.cs` is a short pipeline; setup lives in `Extensions/` (`AddAmphoraAuth`, `AddAmphoraCors`, `AddAmphoraSwagger`, exception handler, SPA hosting, migrations). `Endpoints/RequestEndpointMapper` maps **every `[HttpRoute]` request in Contracts** to an authorized endpoint automatically, so new features need no hand-written endpoint. Only the anonymous `AuthEndpoints` are hand-written. `Identity/` holds `ApplicationUser`, `AmphoraIdentityDbContext` (same SQLite file, separate migrations), JWT issuing, and `HttpContextCurrentUserAccessor`. In production the Api also serves the published Wasm client (see `Dockerfile`).
-- **Client**: `HttpDispatcher` (implements `IDispatcher` over HTTP using `RequestRoute`), plus `Auth/` (`IAuthService`, `HttpAuthService`, `AuthorizationMessageHandler`, `ITokenStore`).
+- **Application**: `Dispatcher` (validates `IValidatableRequest`, then resolves and invokes the handler) and handlers under `Features/<Area>/<UseCase>/`, auto-registered by reflection in `DependencyInjection.cs`. `IAmphoraDbContext` lives here.
+- **Infrastructure**: EF Core + SQLite (`AmphoraDbContext`), configured inline in `OnModelCreating`. No per-user scoping — this is a single-user app, so there's no query filter to worry about. Only `Src/Api` composes this project.
+- **Api**: minimal-API host. `Program.cs` is a short pipeline; setup lives in `Extensions/` (`AddAmphoraCors`, `AddAmphoraSwagger`, exception handler, SPA hosting, migrations). `Endpoints/RequestEndpointMapper` maps **every `[HttpRoute]` request in Contracts** to an endpoint automatically, so new features need no hand-written endpoint. In production the Api also serves the published Wasm client (see `Dockerfile`).
+- **Client**: `HttpDispatcher` (implements `IDispatcher` over HTTP using `RequestRoute`).
 - **UI**: Razor Class Library shared by every host: pages, layout, shared components (`Sheet`, `ConfirmDialog`, `ListDetailShell`, `EntityListPane`, `EntityCard`, `DetailPageHeader`, `ChipSet`, `ViewSwitcher`), per-feature `*State` classes wrapping `IDispatcher`, and a CSS design-token system (`tokens.css`: primitives, semantic tokens, light/dark via `data-theme`).
-- **Mobile** (MAUI) and **Wasm** (Blazor WebAssembly): thin entry points. Each wires `AddHttpDispatcher(apiBaseAddress)` + `AddUI()` and supplies its own `ITokenStore` (`SecureStorageTokenStore` / `BrowserLocalStorageTokenStore`). Neither references Infrastructure/Application.
+- **Mobile** (MAUI) and **Wasm** (Blazor WebAssembly): thin entry points. Each wires `AddHttpDispatcher(apiBaseAddress)` + `AddUI()`. Neither references Infrastructure/Application.
 - **Crawler (not built yet)**: agreed approach is a Worker Service project under `Src/`, added to `Amphora.slnx`, reusing `Domain`/`Infrastructure` and writing to the same SQLite database the Api reads from. Design it together when we get there — don't scaffold ahead of that conversation.
 
-### Auth
-
-- `POST /api/auth/register` and `/login` return a JWT (7-day lifetime, no refresh). The client stores it via `ITokenStore`; `AuthorizationMessageHandler` adds it to requests and clears it on a 401. `MainLayout` redirects to `/login` when no token is stored.
-- `Jwt:Key` must be set (32+ bytes) or the Api refuses to start. `appsettings.Development.json` has a dev-only key; in production set `Jwt__Key`.
-- **Registration is open in Development and closed elsewhere**: set `Auth__AllowRegistration=true` just long enough to create your account, then remove it.
-- Errors: `ValidationException` maps to 400, `InvalidOperationException` (used as "not found") to 404, unreadable requests to 400, anything else to 500, all as `{ "message": ... }`. `HttpDispatcher` maps them back to exceptions; `bool` responses treat 404 as `false`.
+Errors: `ValidationException` maps to 400, `InvalidOperationException` (used as "not found") to 404, unreadable requests to 400, anything else to 500, all as `{ "message": ... }`. `HttpDispatcher` maps them back to exceptions; `bool` responses treat 404 as `false`.
 
 ### Running in production: self-hosted via Docker Compose
 
-`docker-compose.yml` is the deploy path: a home server reached over Tailscale rather than the public internet, so there's no reverse proxy or TLS termination baked in here — add one (or use `tailscale serve`) if you need HTTPS. Copy `.env.example` to `.env` (gitignored) and set `JWT_KEY`; the SQLite file lives in the `amphora_data` named volume at `/data/amphora.db`, so it survives `docker compose up` rebuilds. `GET /health` (unauthenticated, checks `AmphoraDbContext` connectivity) is there for a reverse proxy or your own monitoring to poll.
+`docker-compose.yml` is the deploy path: a home server reached over Tailscale rather than the public internet, so there's no reverse proxy, TLS termination or app-level auth baked in here — Tailscale is the access gate, not a login screen, so don't put this behind a public reverse proxy without adding auth back first. The SQLite file lives in the `amphora_data` named volume at `/data/amphora.db`, so it survives `docker compose up` rebuilds. `GET /health` (checks `AmphoraDbContext` connectivity) is there for a reverse proxy or your own monitoring to poll.
 
 ```bash
-cp .env.example .env   # fill in JWT_KEY
 docker compose up -d --build
 ```
-
-To register your account: set `ALLOW_REGISTRATION=true` in `.env`, `docker compose up -d`, register at `/register`, then set it back to `false` and restart.
 
 ### CI
 
@@ -103,9 +96,9 @@ To register your account: set `ALLOW_REGISTRATION=true` in `.env`, `docker compo
 
 ## Adding a feature
 
-1. **Domain**: add or update an entity in `Src/Domain/Entities` (include `UserId` for user-owned data; reference data like cards/comps doesn't need it).
+1. **Domain**: add or update an entity in `Src/Domain/Entities`.
 2. **Infrastructure**: add a `DbSet` to `AmphoraDbContext` and `IAmphoraDbContext`, configure it in `OnModelCreating`, then add a migration.
 3. **Contracts**: add `Features/<Area>/<UseCase>/<UseCase>Command|Query.cs` with `[HttpRoute]` and, for input, a `<UseCase>ViewModel` + validator. Route `{tokens}` must match property names; remaining properties become the JSON body.
 4. **Application**: add `Features/<Area>/<UseCase>/<UseCase>Handler.cs` implementing `IRequestHandler<,>` (auto-registered).
 5. **UI**: add a `<Area>State` (register it in `UI/DependencyInjection.cs` and expose it on `AppState`), then a page and any sheets. Copy the `Items` feature as the template.
-6. **Tests**: handler tests in `Tests/ApplicationTests`, state/component tests in `Tests/UI.UnitTests`. No endpoint or client code is needed; `Tests/ApiTests` already checks that every `[HttpRoute]` request is mapped and authorized.
+6. **Tests**: handler tests in `Tests/ApplicationTests`, state/component tests in `Tests/UI.UnitTests`. No endpoint or client code is needed; `Tests/ApiTests` already checks that every `[HttpRoute]` request is mapped.

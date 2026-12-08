@@ -9,11 +9,10 @@ using Microsoft.Extensions.Options;
 namespace Api.Endpoints;
 
 /// <summary>
-/// Maps every request type in Contracts that declares an [HttpRoute] to an authorized minimal-API endpoint that
-/// binds the request and hands it to IDispatcher. Binding follows the same rules as the client's HttpDispatcher
-/// (see <see cref="RequestRoute"/>): {token} properties come from the path, the rest from the JSON body.
-/// A new feature therefore needs no hand-written endpoint. Hand-write one only for something that is not a
-/// dispatcher request (like the anonymous auth endpoints).
+/// Maps every request type in Contracts that declares an [HttpRoute] to a minimal-API endpoint that binds the
+/// request and hands it to IDispatcher. Binding follows the same rules as the client's HttpDispatcher (see
+/// <see cref="RequestRoute"/>): {token} properties come from the path, the rest from the JSON body. A new
+/// feature therefore needs no hand-written endpoint.
 /// </summary>
 public static class RequestEndpointMapper
 {
@@ -43,7 +42,6 @@ public static class RequestEndpointMapper
                 ? (succeeded ? Results.Ok() : Results.NotFound())
                 : Results.Ok(result);
         })
-        .RequireAuthorization()
         .WithName(route.RequestType.Name)
         .WithTags(TagFor(route.RequestType))
         .WithMetadata(route);

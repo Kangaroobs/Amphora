@@ -1,4 +1,3 @@
-using Application.Identity;
 using Infrastructure.Persistence;
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -15,7 +14,7 @@ internal static class AmphoraDbContextFactory
             .ConfigureWarnings(w => w.Ignore(InMemoryEventId.TransactionIgnoredWarning))
             .Options;
 
-        var context = new AmphoraDbContext(options, new SingleUserCurrentUserAccessor());
+        var context = new AmphoraDbContext(options);
 
         context.Database.EnsureCreated();
 

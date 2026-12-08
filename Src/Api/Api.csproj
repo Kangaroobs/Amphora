@@ -7,8 +7,6 @@
 
   <ItemGroup>
     <PackageReference Include="Swashbuckle.AspNetCore" />
-    <PackageReference Include="Microsoft.AspNetCore.Authentication.JwtBearer" />
-    <PackageReference Include="Microsoft.AspNetCore.Identity.EntityFrameworkCore" />
     <PackageReference Include="Microsoft.Extensions.Diagnostics.HealthChecks.EntityFrameworkCore" />
     <!-- Api is the dotnet-ef startup project, so it needs the design-time package too. -->
     <PackageReference Include="Microsoft.EntityFrameworkCore.Design">

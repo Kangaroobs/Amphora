@@ -23,7 +23,7 @@ public static class SpaHostingExtensions
         return app;
     }
 
-    /// <summary>Client-side routes (e.g. /login) have no API endpoint; let the Blazor router handle them via the WASM shell.</summary>
+    /// <summary>Client-side routes have no API endpoint; let the Blazor router handle them via the WASM shell.</summary>
     public static WebApplication MapSpaFallback(this WebApplication app)
     {
         app.MapFallbackToFile("index.html");
