@@ -1,0 +1,83 @@
+/* Stacks above the sheet it's opened over top of (.sheet is z-index 11). */
+.confirm-dialogue-scrim {
+    z-index: 20;
+    position: fixed;
+    inset: 0;
+    background-color: var(--overlay-scrim);
+}
+
+.confirm-dialog {
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    width: min(90vw, 320px);
+    background-color: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    z-index: 21;
+    padding: var(--space-5) var(--space-4) var(--space-4);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    animation: fade-in var(--duration-base) var(--ease-out) both;
+}
+
+.confirm-dialogue-destructive {
+    border: 1px solid var(--danger-pressed);
+}
+
+@keyframes fade-in {
+    from {
+        opacity: 0;
+        transform: translate(-50%, -50%) scale(0.96);
+    }
+
+    to {
+        opacity: 1;
+        transform: translate(-50%, -50%) scale(1);
+    }
+}
+
+.confirm-dialog-title {
+    margin: 0;
+    font-size: var(--type-title);
+    font-weight: var(--weight-medium);
+}
+
+.confirm-dialog-message {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body);
+}
+
+.confirm-dialog-actions {
+    display: flex;
+    gap: var(--space-3);
+    margin: var(--space-2) 0 0 0;
+}
+
+.confirm-dialog-actions button {
+    flex: 1;
+}
+
+.confirm-button {
+    background-color: var(--accent);
+    color: var(--text-on-accent);
+    border: none;
+    transition: background-color var(--duration-fast) var(--ease-out);
+}
+
+.confirm-button:active {
+    background-color: var(--accent-pressed);
+}
+
+.confirm-button-destructive {
+    background-color: transparent;
+    color: var(--danger);
+    border: 1px solid var(--danger);
+}
+
+.confirm-button-destructive:active {
+    background-color: var(--danger-pressed);
+}

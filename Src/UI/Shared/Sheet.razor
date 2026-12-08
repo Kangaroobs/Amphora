@@ -1,0 +1,52 @@
+@if (IsOpen)
+{
+    <div class="sheet-scrim" @onclick="HandleClose"></div>
+
+    <div class="sheet @AdditionalClass" tabindex="-1" @ref="sheetRef" @onkeydown="HandleKeyDown" @onclick="FocusSheet">
+        <div class="sheet-handle"></div>
+
+        <div class="sheet-content">
+            @ChildContent
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string? AdditionalClass { get; set; }
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+    [Parameter] public EventCallback OnOpened { get; set; }
+    [Parameter] public EventCallback<KeyboardEventArgs> OnKeyDown { get; set; }
+
+    private ElementReference sheetRef;
+    private bool wasOpen;
+
+    protected override async Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsOpen && !wasOpen)
+        {
+            if (OnOpened.HasDelegate)
+                await OnOpened.InvokeAsync();
+            else
+                FocusSheet();
+        }
+
+        wasOpen = IsOpen;
+    }
+
+    // Fire-and-forget: awaiting ElementReference.FocusAsync() here triggers a StackOverflowException
+    // on any subsequent re-render under Blazor WebAssembly (confirmed via isolated repro, both
+    // interpreted and AOT). Not awaiting avoids it entirely.
+    private void FocusSheet() => _ = sheetRef.FocusAsync();
+
+    private async Task HandleClose() => await OnClose.InvokeAsync();
+
+    private async Task HandleKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            await OnClose.InvokeAsync();
+        else
+            await OnKeyDown.InvokeAsync(e);
+    }
+}

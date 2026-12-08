@@ -1,0 +1,34 @@
+@implements IDisposable
+@using UI.Features.Items.Components
+@inject AppState AppState
+@inject NavigationManager NavigationManager
+
+@if (AppState.Items.SelectedItemDetails is { } details)
+{
+    <div class="detail-page">
+        <DetailPageHeader Title="@details.Name" EditLabel="Edit item" OnBack="GoBack" OnEdit="EditItem" />
+
+        <div class="detail-page-content">
+            <p class="detail-page-caption">Created @details.CreatedAt.ToString("MMM d, yyyy")</p>
+
+            @if (!string.IsNullOrEmpty(details.Description))
+            {
+                <p>@details.Description</p>
+            }
+        </div>
+    </div>
+
+    <EditItemSheet IsOpen="editSheetOpen" OnClose="() => editSheetOpen = false" />
+}
+
+@code {
+    private bool editSheetOpen;
+
+    protected override void OnInitialized() => AppState.Items.OnChange += StateHasChanged;
+
+    private void GoBack() => NavigationManager.NavigateTo("/");
+
+    private void EditItem() => editSheetOpen = true;
+
+    public void Dispose() => AppState.Items.OnChange -= StateHasChanged;
+}

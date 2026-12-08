@@ -1,0 +1,68 @@
+.auth-card {
+    width: 100%;
+    max-width: 360px;
+    background: var(--surface-card);
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-card);
+    padding: var(--space-5);
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.auth-title {
+    margin-bottom: 0;
+    font-size: var(--type-display);
+}
+
+.auth-subtitle {
+    margin: 0;
+    color: var(--text-secondary);
+    font-size: var(--type-body);
+}
+
+.auth-input {
+    all: unset;
+    box-sizing: border-box;
+    width: 100%;
+    min-height: var(--touch-target-min);
+    padding: 0 var(--space-3);
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border-subtle);
+    background: var(--surface-app);
+    color: var(--text-primary);
+    font-size: var(--type-body);
+}
+
+.auth-errors {
+    margin: 0;
+    padding-left: var(--space-4);
+    color: var(--danger);
+    font-size: var(--type-label);
+}
+
+.auth-submit {
+    all: unset;
+    box-sizing: border-box;
+    text-align: center;
+    min-height: var(--touch-target-min);
+    line-height: var(--touch-target-min);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.auth-submit:disabled {
+    opacity: 0.5;
+    cursor: default;
+}
+
+.auth-toggle {
+    all: unset;
+    text-align: center;
+    color: var(--text-accent);
+    font-size: var(--type-label);
+    cursor: pointer;
+}

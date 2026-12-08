@@ -1,0 +1,11 @@
+<Project>
+
+  <PropertyGroup>
+    <!-- Single source of truth for the target framework. Mobile multi-targets and reads $(AppTfm) itself. -->
+    <AppTfm>net10.0</AppTfm>
+    <TargetFramework Condition="'$(MSBuildProjectName)' != 'Mobile'">$(AppTfm)</TargetFramework>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <Nullable>enable</Nullable>
+  </PropertyGroup>
+
+</Project>

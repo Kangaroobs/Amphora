@@ -1,0 +1,17 @@
+<div class="view-switcher-container">
+    @foreach (var option in Options)
+    {
+        <button class="view-switcher-button @(SelectedValue == option ? "active" : "")"
+                @onclick="() => Select(option)">
+            @option
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public IEnumerable<string> Options { get; set; } = [];
+    [Parameter] public string? SelectedValue { get; set; }
+    [Parameter] public EventCallback<string> OnSelectionChanged { get; set; }
+
+    private async Task Select(string option) => await OnSelectionChanged.InvokeAsync(option);
+}

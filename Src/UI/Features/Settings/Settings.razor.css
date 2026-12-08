@@ -1,0 +1,50 @@
+﻿.settings-container {
+	padding: var(--space-3);
+	display: flex;
+	flex-direction: column;
+	padding-bottom: calc(var(--bottom-nav-height) + var(--space-3));
+}
+
+.settings-title {
+	margin-bottom: 0;
+}
+
+.switcher-container {
+	display: flex;
+	background: var(--surface-card);
+	border-radius: var(--radius-pill);
+	padding: var(--space-1);
+	margin: var(--space-3) 0 var(--space-1);
+    box-shadow: var(--shadow-card);
+}
+
+.switcher-btn {
+	all: unset;
+	flex: 1;
+	text-align: center;
+	min-height: var(--space-6);
+	line-height: var(--space-6);
+	border-radius: var(--radius-pill);
+	font-size: var(--type-label);
+	cursor: pointer;
+	color: var(--text-secondary);
+}
+
+.switcher-btn.selected {
+    background-color: var(--accent);
+    color: var(--text-on-accent);
+    border-color: var(--border-accent);
+}
+
+.logout-btn {
+    all: unset;
+    align-self: flex-start;
+    margin-top: var(--space-5);
+    min-height: var(--touch-target-min);
+    line-height: var(--touch-target-min);
+    padding: 0 var(--space-4);
+    border-radius: var(--radius-pill);
+    color: var(--danger);
+    border: 1px solid var(--border-subtle);
+    cursor: pointer;
+}

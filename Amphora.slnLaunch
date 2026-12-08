@@ -1,0 +1,17 @@
+[
+  {
+    "Name": "Api + Wasm",
+    "Projects": [
+      {
+        "Path": "Src\\Api\\Api.csproj",
+        "Action": "Start",
+        "DebugTarget": "http (no browser)"
+      },
+      {
+        "Path": "Src\\Wasm\\Wasm.csproj",
+        "Action": "Start",
+        "DebugTarget": "IIS Express"
+      }
+    ]
+  }
+]

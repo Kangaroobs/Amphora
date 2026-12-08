@@ -1,0 +1,32 @@
+.list-detail-shell {
+    position: relative;
+    overflow: hidden;
+    height: 100vh;
+    height: 100dvh;
+}
+
+.list-pane,
+.detail-pane {
+    position: absolute;
+    inset: 0;
+    transition: transform var(--duration-base) var(--ease-out);
+}
+
+.list-pane {
+    overflow-y: auto;
+}
+
+.list-pane.is-shifted {
+    transform: translateX(-15%);
+}
+
+.detail-pane {
+    overflow-x: hidden;
+    overflow-y: auto;
+    background-color: var(--surface-app);
+    transform: translateX(100%);
+}
+
+.detail-pane.is-open {
+    transform: translateX(0);
+}

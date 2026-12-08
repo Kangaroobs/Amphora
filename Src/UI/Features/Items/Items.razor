@@ -1,0 +1,57 @@
+@page "/"
+@page "/items/{Id:guid}"
+@implements IDisposable
+@inject AppState AppState
+@inject NavigationManager NavigationManager
+
+<PageTitle>@(Id.HasValue ? (AppState.Items.SelectedItemDetails?.Name ?? "Item") : "Items")</PageTitle>
+
+<ListDetailShell IsDetailOpen="Id.HasValue">
+    <ListContent>
+        <EntityListPane Title="Items"
+                         IsLoading="AppState.Items.All is null"
+                         IsEmpty="AppState.Items.All?.Count == 0"
+                         EmptyMessage="Nothing here yet.">
+            @foreach (var item in AppState.Items.All!)
+            {
+                <EntityCard Name="@item.Name" Subtitle="@item.CreatedAt.ToString("MMM d, yyyy")" OnClick="() => OpenItem(item.Id)" />
+            }
+        </EntityListPane>
+    </ListContent>
+    <DetailContent>
+        @if (AppState.Items.SelectedItemDetails is { } details)
+        {
+            <ItemDetails @key="details.Id" />
+        }
+    </DetailContent>
+</ListDetailShell>
+
+@code {
+    [Parameter] public Guid? Id { get; set; }
+
+    protected override void OnInitialized() => AppState.Items.OnChange += HandleStateChanged;
+
+    protected override async Task OnParametersSetAsync()
+    {
+        AppState.Navigation.SetDetailOpen(Id.HasValue);
+
+        if (Id is { } id)
+            await AppState.Items.SelectAsync(id);
+
+        await AppState.Items.LoadAsync();
+    }
+
+    private void HandleStateChanged()
+    {
+        if (Id.HasValue && AppState.Items.SelectedItemId is null)
+        {
+            NavigationManager.NavigateTo("/");
+            return;
+        }
+        StateHasChanged();
+    }
+
+    private void OpenItem(Guid id) => NavigationManager.NavigateTo($"/items/{id}");
+
+    public void Dispose() => AppState.Items.OnChange -= HandleStateChanged;
+}

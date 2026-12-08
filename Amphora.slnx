@@ -1,0 +1,18 @@
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="Src/Api/Api.csproj" />
+    <Project Path="Src/Application/Application.csproj" Id="043ebd60-b11b-428e-8447-93fd29550c07" />
+    <Project Path="Src/Client/Client.csproj" />
+    <Project Path="Src/Contracts/Contracts.csproj" />
+    <Project Path="Src/Domain/Domain.csproj" Id="325d4505-4b73-4091-b214-b5c349552086" />
+    <Project Path="Src/Infrastructure/Infrastructure.csproj" Id="3bbbc76f-990e-48f8-8a21-8fb95c0156bd" />
+    <Project Path="Src/UI/UI.csproj" Id="cdf334c7-0e3b-47af-abc9-715b4d3a4d5f" />
+    <Project Path="Src/Wasm/Wasm.csproj" />
+  </Folder>
+  <Folder Name="/Tests/">
+    <Project Path="Tests/ApplicationTests/Application.UnitTests.csproj" />
+    <Project Path="Tests/ApiTests/Api.IntegrationTests.csproj" />
+    <Project Path="Tests/ClientTests/Client.UnitTests.csproj" />
+    <Project Path="Tests/UI.UnitTests/UI.UnitTests.csproj" />
+  </Folder>
+</Solution>

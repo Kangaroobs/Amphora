@@ -1,0 +1,26 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: "10.0.x"
+
+      # Src/Mobile (MAUI) is intentionally not in Amphora.slnx, so this needs no MAUI workloads.
+      - name: Restore
+        run: dotnet restore Amphora.slnx
+
+      - name: Build
+        run: dotnet build Amphora.slnx --no-restore --configuration Release
+
+      - name: Test
+        run: dotnet test Amphora.slnx --no-build --configuration Release

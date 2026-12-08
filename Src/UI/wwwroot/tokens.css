@@ -1,0 +1,125 @@
+/* Shiter Cup — design tokens
+    ---------------------------------------------------------------
+    Two-layer architecture inherited from Stockpot: primitives feed
+    semantic tokens, and components only ever consume semantic tokens.
+ 
+    Assumption baked into this file, easy to change: theme switching
+    happens via a [data-theme] attribute on a root element (e.g.
+    <html data-theme="light">), the same way most CSS-custom-property
+    setups do it. Swap the selector below if Stockpot actually toggles
+    theme a different way (a class, prefers-color-scheme, etc).
+ 
+    Team accent color is deliberately NOT defined here — see the note
+    above --team-accent below.
+    --------------------------------------------------------------- */
+ 
+:root {
+    /* ---- Primitives: dark ---- */
+    --primitive-ink-950: #141413;
+    --primitive-ink-900: #1E1D1B;
+    --primitive-ink-800: #262420;
+    --primitive-ink-700: #3A3733;
+    --primitive-ink-100: #F5F3EF;
+    --primitive-ink-300: #A6A29B;
+ 
+    /* ---- Primitives: light ---- */
+    --primitive-paper-50:  #FAF9F5;
+    --primitive-paper-0:   #FFFFFF;
+    --primitive-paper-100: #F1EFE9;
+    --primitive-paper-200: #E5E2DA;
+    --primitive-paper-900: #1B1A17;
+    --primitive-paper-600: #6E6A62;
+
+    /* ---- Blue-ish Theme ---- */
+    --paper: #0D0E11;
+    --surface: #16181D;
+    --surface-alt: #1C1F26;
+ 
+    /* ---- Team accent slot ----
+        Intentionally has no fixed value here. A team's accent isn't a
+        design-time constant — it comes from the Team table's
+        accent.dark / accent.light (or the *-override field, if set),
+        computed at import time, and gets applied per component instance,
+        e.g.: style="--team-accent: {team.AccentForTheme}" on the
+        game-card or pick-chip element. These three lines just document
+        the slot's name and give components something sane to fall back
+        to if a team's accent is ever missing.
+        ---------------------------------------------------------------- */
+    --team-accent:       var(--surface-border);
+    --team-accent-tint:  var(--surface-card-alt);
+    --team-on-accent:    var(--text-primary);
+ 
+  /*  ==========================================================
+    THEME-INDEPENDENT SEMANTIC TOKENS
+    These don't change between light and dark, so they live
+    here directly rather than in a theme block.
+    ========================================================== */
+
+    /* --- Spacing — 4px grid --- */
+    --space-1: 4px;
+    --space-2: 8px;
+    --space-3: 12px;   /* default card padding */
+    --space-4: 16px;
+    --space-5: 24px;
+    --space-6: 32px;
+
+    /* --- Radius --- */
+    --radius-sm: 8px;
+    --radius-md: 14px;
+    --radius-lg: 20px;
+    --radius-pill: 999px;
+
+    /* --- Type scale --- */
+    --type-caption: 11px;
+    --type-label: 12px;
+    --type-body: 15px;
+    --type-title: 17px;
+    --type-display: 22px;
+
+    /* --- Font weights --- */
+    --weight-regular: 400;
+    --weight-medium: 500;
+    --weight-heavy: 600;
+    --weight-super: 700;
+
+    /* --- Line heights --- */
+    --line-body: 1.4;
+    --line-title: 1.2;
+
+    /* --- Font family (system stack for MVP) --- */
+    --font-system: -apple-system, BlinkMacSystemFont, "Segoe UI",
+                    Roboto, "Helvetica Neue", Arial, sans-serif;
+
+    /* --- Motion --- */
+    --duration-fast: 120ms;   /* press feedback */
+    --duration-base: 200ms;   /* slides, sheets, state changes */
+    --ease-out: cubic-bezier(0.2, 0, 0, 1);
+
+    /* --- Ergonomics --- */
+    --touch-target-min: 44px;
+    --bottom-nav-height: 64px;
+}
+ 
+:root,
+[data-theme="light"] {
+    --surface-app:       var(--primitive-paper-50);
+    --surface-card:      var(--primitive-paper-0);
+    --surface-card-alt:  var(--primitive-paper-100);
+    --surface-border:    var(--primitive-paper-200);
+    --text-primary:      var(--primitive-paper-900);
+    --text-secondary:    var(--primitive-paper-600);
+}
+
+[data-theme="dark"] {
+    /*--surface-app:       var(--primitive-ink-950);*/
+    /*--surface-card:      var(--primitive-ink-900);*/
+    /*--surface-card-alt:  var(--primitive-ink-800);*/
+
+    --surface-app:       var(--paper);
+    --surface-card:      var(--surface);
+    --surface-card-alt:  var(--surface-alt);
+
+    --surface-border:    var(--primitive-ink-700);
+    --text-primary:      var(--primitive-ink-100);
+    --text-secondary:    var(--primitive-ink-300);
+}

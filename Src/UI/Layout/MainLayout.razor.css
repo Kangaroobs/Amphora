@@ -1,0 +1,22 @@
+.layout-error {
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: var(--space-3);
+    padding: var(--space-4);
+    text-align: center;
+}
+
+.layout-error button {
+    all: unset;
+    min-height: var(--touch-target-min);
+    padding: 0 var(--space-4);
+    line-height: var(--touch-target-min);
+    border-radius: var(--radius-pill);
+    background: var(--accent);
+    color: var(--text-on-accent);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}

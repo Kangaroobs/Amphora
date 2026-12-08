@@ -1,0 +1,41 @@
+.sheet-scrim {
+    position: fixed;
+    inset: 0;
+    background-color: var(--overlay-scrim);
+    z-index: 10;
+}
+
+.sheet {
+    position: fixed;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    background-color: var(--surface-card);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    z-index: 11;
+    padding: var(--space-3) var(--space-4) var(--space-5);
+    animation: slide-up var(--duration-base) var(--ease-out) both;
+}
+
+@keyframes slide-up {
+    from { transform: translateY(100%); }
+    to   { transform: translateY(0); }
+}
+
+.sheet-handle {
+    width: 36px;
+    height: 4px;
+    border-radius: var(--radius-pill);
+    background-color: var(--border-subtle);
+    margin: 0 auto var(--space-4);
+}
+
+.sheet-content {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-3);
+}
+
+.sheet-content > p {
+    margin: 0;
+}

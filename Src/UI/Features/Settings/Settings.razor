@@ -1,0 +1,36 @@
+@page "/settings"
+@inject AppState AppState
+@inject IAuthService AuthService
+@inject NavigationManager NavigationManager
+
+<PageTitle>Settings</PageTitle>
+
+<div class="settings-container">
+    <h1 class="settings-title">Settings</h1>
+
+    <div class="switcher-container">
+        <button class="switcher-btn @SelectedClass(SettingsState.Dark)" type="button" @onclick="() => SelectTheme(SettingsState.Dark)">
+            Dark Mode
+        </button>
+        <button class="switcher-btn @SelectedClass(SettingsState.Light)" type="button" @onclick="() => SelectTheme(SettingsState.Light)">
+            Light Mode
+        </button>
+    </div>
+
+    <button class="logout-btn" type="button" @onclick="Logout">
+        Log out
+    </button>
+</div>
+
+@code {
+    private void SelectTheme(string theme) => AppState.Settings.SetTheme(theme);
+
+    private string SelectedClass(string theme) => AppState.Settings.Theme == theme ? "selected" : string.Empty;
+
+    private async Task Logout()
+    {
+        await AuthService.LogoutAsync();
+        AppState.Items.Reset();
+        NavigationManager.NavigateTo("/login", forceLoad: true);
+    }
+}

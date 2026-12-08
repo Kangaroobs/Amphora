@@ -1,0 +1,24 @@
+<nav class="bottom-nav @(IsHidden ? "is-hidden" : "")">
+    <div class="nav-add-button-container">
+        <button type="button" class="nav-add-button" @onclick="Add" aria-label="Add">
+            <TablerIcon Type="TablerIconType.Plus" />
+        </button>
+    </div>
+
+    <NavLink class="nav-item" ActiveClass="nav-item-active" href="/" Match="NavLinkMatch.All">
+        <TablerIcon Type="TablerIconType.Home" />
+        Home
+    </NavLink>
+
+    <NavLink class="nav-item" ActiveClass="nav-item-active" href="/settings">
+        <TablerIcon Type="TablerIconType.Dots" />
+        More
+    </NavLink>
+</nav>
+
+@code {
+    [Parameter] public EventCallback OnAddClicked { get; set; }
+    [Parameter] public bool IsHidden { get; set; }
+
+    private async Task Add() => await OnAddClicked.InvokeAsync();
+}

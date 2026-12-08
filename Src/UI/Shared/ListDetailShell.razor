@@ -1,0 +1,15 @@
+<div class="list-detail-shell">
+    <div class="list-pane @(IsDetailOpen ? "is-shifted" : "")">
+        @ListContent
+    </div>
+
+    <div class="detail-pane @(IsDetailOpen ? "is-open" : "")">
+        @DetailContent
+    </div>
+</div>
+
+@code {
+    [Parameter] public bool IsDetailOpen { get; set; }
+    [Parameter] public RenderFragment? ListContent { get; set; }
+    [Parameter] public RenderFragment? DetailContent { get; set; }
+}

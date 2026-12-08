@@ -1,0 +1,95 @@
+html, body {
+    margin: 0;
+    padding: 0;
+    background-color: var(--surface-app);
+    color: var(--text-primary);
+    font-family: var(--font-system);
+    font-size: var(--type-body);
+    line-height: var(--line-body);
+}
+
+* {
+    scrollbar-width: thin;
+    scrollbar-color: var(--border-accent) transparent;
+}
+
+:root {
+    --edge: color-mix(in srgb, var(--primitive-ink-100) 22%, transparent);
+    --divider: color-mix(in srgb, var(--primitive-ink-100) 30%, transparent);
+}
+
+*::-webkit-scrollbar {
+    width: 6px;
+}
+
+*::-webkit-scrollbar-track {
+    background: transparent;
+}
+
+*::-webkit-scrollbar-thumb {
+    background: var(--accent);
+    border-radius: var(--radius-pill);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+    background: var(--accent-pressed);
+}
+
+/* Chrome, Safari, Edge, Opera */
+input::-webkit-outer-spin-button,
+input::-webkit-inner-spin-button {
+  -webkit-appearance: none;
+  margin: 0;
+}
+
+/* Firefox */
+input[type=number] {
+  -moz-appearance: textfield;
+  appearance: textfield; /* Standard property for future support */
+}
+
+.tabler-icon {
+    width: 1em;
+    height: 1em;
+    vertical-align: -0.125em; /* nudges it onto the text baseline */
+    flex-shrink: 0; /* keeps it from getting squished in flex rows */
+}
+
+.tabler-container {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.3em;
+}
+
+.page {
+    background-color: var(--surface-app);
+}
+
+h1 {
+    margin-top: 0;
+    outline: none;
+}
+
+button, input, textarea, select {
+    font-family: inherit;
+}
+
+.text-center {
+    text-align: center;
+}
+
+.flex {
+    display: flex;
+}
+
+.flex-row {
+    flex-direction: row;
+}
+
+.flex-col {
+    flex-direction: column;
+}
+
+.flex-center {
+    justify-content: center;
+}

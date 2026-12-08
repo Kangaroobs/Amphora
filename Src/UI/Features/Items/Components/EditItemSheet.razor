@@ -1,0 +1,116 @@
+@using Contracts.Features.Items.EditItem
+@inject AppState AppState
+
+<Sheet IsOpen="IsOpen" AdditionalClass="sheet-edit" OnClose="Dismiss" OnKeyDown="OnSheetKeyDown">
+    <input
+        class="name-input"
+        type="text"
+        placeholder="Name"
+        @bind="name"
+        @bind:event="oninput"
+        @onclick:stopPropagation="true" />
+
+    <textarea
+        class="description-input"
+        placeholder="Description (optional)"
+        @bind="description"
+        @bind:event="oninput"
+        @onclick:stopPropagation="true"></textarea>
+
+    <div class="sheet-button-row">
+        <button
+            type="button"
+            class="sheet-button cancel-button"
+            @onclick="Cancel"
+            @onclick:stopPropagation="true">
+            Cancel
+        </button>
+        <button
+            type="button"
+            class="sheet-button save-button"
+            disabled="@string.IsNullOrWhiteSpace(name)"
+            @onclick="Save"
+            @onclick:stopPropagation="true">
+            Save
+        </button>
+    </div>
+
+    <button
+        type="button"
+        class="delete-link"
+        @onclick="RequestDelete"
+        @onclick:stopPropagation="true">
+        Delete item
+    </button>
+</Sheet>
+
+<ConfirmDialog
+    IsOpen="isConfirmingDelete"
+    Title="Delete item?"
+    Message="@($"This will permanently remove \"{name}\". This can't be undone.")"
+    ConfirmLabel="Delete"
+    Destructive="true"
+    OnConfirm="ConfirmDelete"
+    OnCancel="CancelDelete" />
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private bool wasOpen;
+    private Guid itemId;
+    private DateTime createdAt;
+    private bool isConfirmingDelete;
+
+    private string name = string.Empty;
+    private string description = string.Empty;
+
+    protected override void OnParametersSet()
+    {
+        if (IsOpen && !wasOpen && AppState.Items.SelectedItemDetails is { } details)
+        {
+            itemId = details.Id;
+            createdAt = details.CreatedAt;
+            name = details.Name;
+            description = details.Description;
+        }
+
+        wasOpen = IsOpen;
+    }
+
+    private async Task Save()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        var viewModel = new EditItemViewModel(itemId, name.Trim(), description.Trim(), createdAt);
+        await AppState.Items.EditAsync(viewModel);
+
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnSheetKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Save();
+    }
+
+    private async Task Cancel() => await OnClose.InvokeAsync();
+
+    private async Task Dismiss()
+    {
+        AppState.Items.ClearSelection();
+        await OnClose.InvokeAsync();
+    }
+
+    private void RequestDelete() => isConfirmingDelete = true;
+
+    private void CancelDelete() => isConfirmingDelete = false;
+
+    private async Task ConfirmDelete()
+    {
+        isConfirmingDelete = false;
+        await AppState.Items.DeleteAsync(itemId);
+        await OnClose.InvokeAsync();
+    }
+}

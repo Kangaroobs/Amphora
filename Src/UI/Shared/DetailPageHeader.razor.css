@@ -1,0 +1,48 @@
+.detail-page-header {
+    position: sticky;
+    top: 0;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-2);
+    padding: calc(var(--space-3) + env(safe-area-inset-top)) var(--space-4) var(--space-2);
+    background-color: var(--surface-app);
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.detail-page-title {
+    margin: 0;
+    flex: 1;
+    text-align: center;
+    font-size: var(--type-display);
+}
+
+.detail-page-back-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--touch-target-min);
+    height: var(--touch-target-min);
+    border: none;
+    background: none;
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.detail-page-edit-button {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    font-size: var(--type-display);
+    background: none;
+    border: none;
+    padding: var(--space-1);
+    color: var(--text-secondary);
+    cursor: pointer;
+}
+
+.detail-page-edit-icon {
+    color: var(--text-accent);
+}

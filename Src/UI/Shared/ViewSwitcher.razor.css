@@ -1,0 +1,19 @@
+.view-switcher-container {
+    display: flex;
+    gap: var(--space-4);
+    border-bottom: 1px solid var(--border-subtle);
+    margin: var(--space-3) 0 0;
+}
+
+.view-switcher-button {
+    all: unset;
+    padding: var(--space-2) 0;
+    font-size: var(--type-label);
+    cursor: pointer;
+}
+
+.view-switcher-button.active {
+    border-bottom: 2px solid var(--accent);
+    color: var(--text-accent);
+    font-weight: var(--weight-medium);
+}

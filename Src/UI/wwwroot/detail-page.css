@@ -1,0 +1,120 @@
+/* Shared by the "detail page with tabs" pattern used by ItemDetails and any detail page that adds tab list components. */
+
+.detail-page {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-page-content {
+    display: flex;
+    flex-direction: column;
+    padding: 0 var(--space-4) var(--space-4);
+}
+
+.detail-page-caption {
+    color: var(--text-secondary);
+    font-size: var(--type-caption);
+}
+
+.detail-page-action {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: var(--space-1);
+    padding: var(--space-3) var(--space-5);
+    border: var(--border-subtle) 1px solid;
+    border-radius: var(--radius-md);
+    background-color: var(--surface-card);
+    color: var(--text-primary);
+    cursor: pointer;
+}
+
+.detail-page-action-icon {
+    font-size: var(--type-display);
+}
+
+.delete-link {
+    align-self: center;
+    background: none;
+    border: none;
+    padding: 0;
+    margin: var(--space-1) 0 0 0;
+    min-height: var(--touch-target-min);
+    color: var(--text-secondary);
+    font-size: var(--type-label);
+    cursor: pointer;
+}
+
+.delete-link:active {
+    color: var(--status-expiring-text);
+}
+
+.detail-tabs {
+    display: flex;
+    flex-direction: column;
+}
+
+.detail-row {
+    display: flex;
+    gap: var(--space-2);
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-subtle);
+}
+
+.detail-row-link {
+    all: unset;
+    display: flex;
+    width: 100%;
+    box-sizing: border-box;
+    gap: var(--space-2);
+    padding: 9px 0;
+    border-bottom: 1px solid var(--border-subtle);
+    text-align: left;
+    font: inherit;
+    color: inherit;
+    cursor: pointer;
+}
+
+.detail-row-link:active {
+    opacity: 0.7;
+}
+
+.detail-add {
+    all: unset;
+    display: flex;
+    align-items: center;
+    color: var(--text-accent);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+}
+
+.detail-row-edit-button {
+    display: flex;
+    align-items: center;
+    flex-shrink: 0;
+    margin-left: auto;
+    background: none;
+    border: none;
+    padding: var(--space-1);
+    color: var(--text-secondary);
+    cursor: pointer;
+    width: var(--space-6);
+    box-sizing: content-box;
+}
+
+.detail-row-date {
+    display: flex;
+    align-items: center;
+    font-size: var(--type-caption);
+    color: var(--text-secondary);
+    min-width: 58px;
+    padding-top: 2px;
+}
+
+.detail-row-chevron {
+    display: flex;
+    align-items: center;
+    margin-left: auto;
+    color: var(--text-secondary);
+}

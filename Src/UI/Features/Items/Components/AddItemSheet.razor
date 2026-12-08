@@ -1,0 +1,75 @@
+@using Contracts.Features.Items.AddItem
+@inject AppState AppState
+
+<Sheet IsOpen="IsOpen" OnClose="Close" OnOpened="FocusNameInput" OnKeyDown="OnSheetKeyDown">
+    <input
+        @ref="nameInputRef"
+        class="name-input"
+        type="text"
+        placeholder="Name"
+        @bind="name"
+        @bind:event="oninput"
+        @onclick:stopPropagation="true" />
+
+    <textarea
+        class="description-input"
+        placeholder="Description (optional)"
+        @bind="description"
+        @bind:event="oninput"
+        @onclick:stopPropagation="true"></textarea>
+
+    <button
+        class="sheet-button add-button"
+        disabled="@string.IsNullOrWhiteSpace(name)"
+        @onclick="Submit"
+        @onclick:stopPropagation="true">
+        Add
+    </button>
+</Sheet>
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public EventCallback OnClose { get; set; }
+
+    private ElementReference nameInputRef;
+
+    private string name = string.Empty;
+    private string description = string.Empty;
+
+    private Task FocusNameInput()
+    {
+        _ = nameInputRef.FocusAsync(); // fire-and-forget: see Sheet.razor's FocusSheet for why
+        return Task.CompletedTask;
+    }
+
+    private async Task Submit()
+    {
+        if (string.IsNullOrWhiteSpace(name))
+            return;
+
+        var viewModel = new AddItemViewModel(name.Trim(), description.Trim(), DateTime.Now);
+        await AppState.Items.AddAsync(viewModel);
+
+        Reset();
+
+        await OnClose.InvokeAsync();
+    }
+
+    private async Task OnSheetKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Enter")
+            await Submit();
+    }
+
+    private async Task Close()
+    {
+        Reset();
+        await OnClose.InvokeAsync();
+    }
+
+    private void Reset()
+    {
+        name = string.Empty;
+        description = string.Empty;
+    }
+}

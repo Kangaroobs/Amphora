@@ -1,0 +1,27 @@
+﻿@if (!string.IsNullOrWhiteSpace(Label))
+{
+    <div class="chip-label">
+        <p>@Label</p>
+    </div>
+}
+
+<div class="chip-group">
+    @foreach (var option in Options)
+    {
+        <button type="button"
+                class="chip @(SelectedValue == option ? "selected" : "")"
+                @onclick="() => Select(option)"
+                @onclick:stopPropagation="true">
+            @option
+        </button>
+    }
+</div>
+
+@code {
+    [Parameter] public string? Label { get; set; }
+    [Parameter] public IEnumerable<string> Options { get; set; } = [];
+    [Parameter] public string? SelectedValue { get; set; }
+    [Parameter] public EventCallback<string> OnSelectionChanged { get; set; }
+
+    private async Task Select(string option) => await OnSelectionChanged.InvokeAsync(option);
+}

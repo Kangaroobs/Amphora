@@ -1,0 +1,54 @@
+@if (IsOpen)
+{
+    <div class="confirm-dialogue-scrim" @onclick="Cancel"></div>
+
+    <div class="confirm-dialog @(Destructive ? "confirm-dialogue-destructive" : "")" role="alertdialog" aria-modal="true" tabindex="-1" @ref="dialogRef" @onkeydown="OnKeyDown">
+        <h2 class="confirm-dialog-title">@Title</h2>
+        <p class="confirm-dialog-message">@Message</p>
+
+        <div class="confirm-dialog-actions">
+            <button type="button" class="sheet-button cancel-button" @onclick="Cancel">
+                @CancelLabel
+            </button>
+            <button type="button" class="sheet-button confirm-button @(Destructive ? "confirm-button-destructive" : "")" @onclick="Confirm">
+                @ConfirmLabel
+            </button>
+        </div>
+    </div>
+}
+
+@code {
+    [Parameter] public bool IsOpen { get; set; }
+    [Parameter] public string Title { get; set; } = string.Empty;
+    [Parameter] public string Message { get; set; } = string.Empty;
+    [Parameter] public string ConfirmLabel { get; set; } = "Confirm";
+    [Parameter] public string CancelLabel { get; set; } = "Cancel";
+    [Parameter] public bool Destructive { get; set; }
+    [Parameter] public EventCallback OnConfirm { get; set; }
+    [Parameter] public EventCallback OnCancel { get; set; }
+
+    private ElementReference dialogRef;
+    private bool wasOpen;
+
+    protected override Task OnAfterRenderAsync(bool firstRender)
+    {
+        if (IsOpen && !wasOpen)
+            _ = dialogRef.FocusAsync(); // fire-and-forget: see Sheet.razor's FocusSheet for why
+
+        wasOpen = IsOpen;
+
+        return Task.CompletedTask;
+    }
+
+    private async Task Confirm() => await OnConfirm.InvokeAsync();
+
+    private async Task Cancel() => await OnCancel.InvokeAsync();
+
+    private async Task OnKeyDown(KeyboardEventArgs e)
+    {
+        if (e.Key == "Escape")
+            await Cancel();
+        else if (e.Key == "Enter")
+            await Confirm();
+    }
+}

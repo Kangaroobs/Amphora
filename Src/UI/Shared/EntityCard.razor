@@ -1,0 +1,16 @@
+<button class="entity-card" @onclick="HandleClick">
+    @LeadingContent
+    <div class="entity-body">
+        <span class="entity-name">@Name</span>
+        <span class="entity-age">@Subtitle</span>
+    </div>
+</button>
+
+@code {
+    [Parameter] public string Name { get; set; } = "";
+    [Parameter] public string Subtitle { get; set; } = "";
+    [Parameter] public EventCallback OnClick { get; set; }
+    [Parameter] public RenderFragment? LeadingContent { get; set; }
+
+    private async Task HandleClick() => await OnClick.InvokeAsync();
+}

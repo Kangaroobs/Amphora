@@ -1,0 +1,24 @@
+<div class="list-container">
+    <h1 class="list-title">@Title</h1>
+
+    @if (IsLoading)
+    {
+        <p class="empty-state">Loading…</p>
+    }
+    else if (IsEmpty)
+    {
+        <p class="empty-state">@EmptyMessage</p>
+    }
+    else
+    {
+        @ChildContent
+    }
+</div>
+
+@code {
+    [Parameter] public string Title { get; set; } = "";
+    [Parameter] public bool IsLoading { get; set; }
+    [Parameter] public bool IsEmpty { get; set; }
+    [Parameter] public string EmptyMessage { get; set; } = "";
+    [Parameter] public RenderFragment? ChildContent { get; set; }
+}

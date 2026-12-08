@@ -1,0 +1,43 @@
+.entity-card {
+    display: flex;
+    align-items: stretch;
+    background: var(--surface-card);
+    border-radius: var(--radius-sm);
+    box-shadow: var(--shadow-card);
+    overflow: hidden;
+    cursor: pointer;
+    min-height: var(--touch-target-min);
+
+    /* reset button defaults */
+    border: none;
+    padding: 0;
+    text-align: left;
+    width: 100%;
+    color: inherit;
+    font: inherit;
+}
+
+.entity-card:active {
+    opacity: 0.7;
+}
+
+.entity-body {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex: 1;
+    padding: var(--space-3) var(--space-4);
+    gap: var(--space-3);
+}
+
+.entity-name {
+    font-size: var(--type-body);
+    font-weight: var(--weight-medium);
+    color: var(--text-primary);
+}
+
+.entity-age {
+    font-size: var(--type-label);
+    color: var(--text-secondary);
+    white-space: nowrap;
+}
