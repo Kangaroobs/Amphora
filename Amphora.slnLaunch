@@ -4,8 +4,7 @@
     "Projects": [
       {
         "Path": "Src\\Api\\Api.csproj",
-        "Action": "Start",
-        "DebugTarget": "http (no browser)"
+        "Action": "Start"
       },
       {
         "Path": "Src\\Wasm\\Wasm.csproj",
